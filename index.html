@@ -1,0 +1,439 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بازی راز شکل‌های رنگی</title>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" media="print" onload="this.media='all'">
+    
+    <style>
+        @font-face {
+            font-family: 'BKoodak';
+            src: local('B Koodak'), local('BKoodakBold');
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'BKoodak', Tahoma, sans-serif;
+            overflow: hidden;
+            background-color: #000;
+            user-select: none;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        .page {
+            width: 100%; height: 100vh; display: flex;
+            flex-direction: column; align-items: center;
+            background-size: cover; background-position: center;
+            background-repeat: no-repeat; position: absolute;
+            top: 0; left: 0; transition: opacity 0.5s ease;
+        }
+
+        #page1 { background-image: url('https://s5.uupload.ir/files/arabzade/پس%20اول.jpg'); z-index: 3; }
+        #page2 { background-image: url('https://s31.uupload.ir/files/arabzade/Olgu/Olgu.jpg'); z-index: 2; opacity: 0; pointer-events: none; }
+        #page3 { background-image: url('https://my.uupload.ir/dl/6EA9A4Oj'); z-index: 1; opacity: 0; pointer-events: none; justify-content: flex-start; }
+
+        .no-shrink { flex-shrink: 0; }
+
+        /* --- صفحه اول --- */
+        .text-top { margin-top: 5vh; color: #006400; font-size: 3.5vh; font-weight: bold; text-shadow: 0 0 10px rgba(255, 235, 59, 0.9); z-index: 10; }
+        .yardone-icon { margin-top: 15px; width: 100px; cursor: pointer; transition: transform 0.3s; z-index: 10; }
+        .yardone-icon:hover { transform: scale(1.1); }
+        .text-title { color: #006400; font-size: 5vh; font-weight: bold; margin-top: 10px; text-shadow: 0 0 10px rgba(255, 255, 0, 0.5), 0 0 20px #006400; z-index: 10; }
+        .input-wrapper { position: relative; margin-top: 20px; width: 250px; height: 50px; border-radius: 25px; z-index: 10; box-shadow: 0 0 12px rgba(144,238,144,0.8), inset 0 0 15px rgba(0,100,0,0.4); background-color: rgba(255, 255, 255, 0.85); }
+        .input-border-anim { position: absolute; inset: 0; border-radius: 25px; padding: 3px; background: #90EE90; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: destination-out; mask-composite: exclude; overflow: hidden; }
+        .input-border-anim::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(#90EE90 40%, #006400 100%); animation: rotate-led 2s linear infinite; }
+        @keyframes rotate-led { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .name-input { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; border: none; border-radius: 25px; text-align: center; font-family: inherit; font-size: 3.2vh; font-weight: bold; background-color: transparent; color: #004d00; outline: none; z-index: 2; }
+        .name-input::placeholder { color: #1b5e20; font-size: 2.8vh; font-weight: normal; opacity: 0.9; }
+        .ready-text { color: #006400; font-size: 3vh; font-weight: bold; margin-top: 15px; min-height: 40px; visibility: hidden; z-index: 10; }
+        .start-btn { margin-top: 10px; width: 110px; cursor: pointer; z-index: 10; animation: pulseBarg 1.5s infinite ease-in-out; }
+        .start-btn:hover { animation-play-state: paused; transform: scale(1.15); filter: drop-shadow(0 15px 20px rgba(0,0,0,0.6)) brightness(1.1); transition: all 0.3s ease; }
+        @keyframes pulseBarg { 0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3)); } 50% { transform: scale(1.15); filter: drop-shadow(0 15px 20px rgba(0,0,0,0.6)); } }
+        
+        .firefly { position: absolute; width: 5px; height: 5px; background-color: #d4ff00; border-radius: 50%; box-shadow: 0 0 8px #d4ff00, 0 0 15px #d4ff00; pointer-events: none; z-index: 5; animation: floatBlink ease-in-out infinite alternate; }
+        @keyframes floatBlink { 0% { transform: translateY(0) translateX(0); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translateY(-20px) translateX(10px); opacity: 0.2; } }
+
+        /* --- صفحه بازی (۲) --- */
+        #audio-toggle { position: absolute; top: 15px; background: rgba(255,255,255,0.8); border-radius: 50%; padding: 8px; cursor: pointer; font-size: 22px; box-shadow: 0 0 10px rgba(0,0,0,0.2); z-index: 1000; }
+        
+        /* کانتینر بازی: انتقال به وسط صفحه */
+        .game-container { margin-top: 35vh; width: 95%; max-width: 550px; display: flex; flex-direction: column; gap: 30px; align-items: center; position: relative; z-index: 10; }
+        
+        /* کادرهای الگو */
+        .pattern-box { 
+            position: relative; 
+            direction: ltr; 
+            width: 100%; box-sizing: border-box; padding: 12px 15px; border-radius: 15px; text-align: center; 
+            font-size: clamp(16px, 4.5vw, 26px);
+            cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2); border: 2px solid rgba(255,255,255,0.8);
+            display: flex; justify-content: center; align-items: center; gap: 4px; 
+            white-space: nowrap;
+            flex-wrap: nowrap;
+        }
+        .pattern-box:hover { transform: scale(1.03); }
+        .box-top { background: linear-gradient(135deg, rgba(255, 182, 193, 0.9), rgba(173, 216, 230, 0.9)); }
+        .box-bottom { background: linear-gradient(135deg, rgba(255, 255, 224, 0.9), rgba(144, 238, 144, 0.9)); }
+        
+        /* آیکون بازخورد (تیک و ضربدر) */
+        .feedback-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            width: 30px; height: 30px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 8px rgba(0,0,0,0.4);
+            z-index: 20;
+        }
+
+        .shape { display: inline-block; width: clamp(18px, 5vw, 28px); height: clamp(18px, 5vw, 28px); vertical-align: middle; }
+        .svg-yellow-triangle { background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,10 100,90 0,90" fill="%23FFD700"/></svg>') no-repeat center; background-size: contain; }
+        
+        /* گل‌ها */
+        #flowers-container { direction: ltr; position: absolute; bottom: 8vh; left: 0; width: 100vw; display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 6px; z-index: 5; font-size: 22px; padding: 0 15px; box-sizing: border-box; pointer-events: none; }
+
+        .particle { position: absolute; pointer-events: none; border-radius: 50%; z-index: 50; }
+
+        /* فاز ۲ - اشکال متحرک */
+        #floating-shapes-container { position: absolute; bottom: 22vh; width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; z-index: 10; padding: 0 15px; box-sizing: border-box; }
+        .float-item { font-size: clamp(28px, 8vw, 36px); cursor: pointer; animation: floatAnim 4s infinite ease-in-out alternate; direction: ltr; }
+        .float-item:nth-child(even) { animation: floatAnimRev 4.5s infinite ease-in-out alternate; }
+        
+        @keyframes floatAnim { 
+            0% { transform: translateY(0px) translateX(0px); } 
+            100% { transform: translateY(-45px) translateX(15px); } 
+        }
+        @keyframes floatAnimRev { 
+            0% { transform: translateY(0px) translateX(0px); } 
+            100% { transform: translateY(-40px) translateX(-20px); } 
+        }
+
+        /* --- صفحه آخر (۳) --- */
+        .end-title { margin-top: 4cm; color: #004d00; font-size: 4vh; font-weight: bold; text-align: center; text-shadow: 2px 2px 4px rgba(255,255,255,0.8); line-height: 1.6; }
+        .end-highlight { color: #004d00; text-shadow: 0 0 10px rgba(255,255,0,0.9), 0 0 20px rgba(255,215,0,0.8); animation: glowText 1.5s infinite alternate; }
+        @keyframes glowText { from { text-shadow: 0 0 10px rgba(255,255,0,0.6); } to { text-shadow: 0 0 20px #FFD700, 0 0 30px #FFD700; } }
+        .end-subtitle { margin-top: 20px; color: #2e8b57; font-size: 2.5vh; text-align: center; }
+        .end-yardone { margin-top: 20px; width: 140px; cursor: pointer; animation: pulseBarg 1.5s infinite ease-in-out; }
+
+        #blocker { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 999; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="effects-layer"></div>
+    <div id="blocker"></div>
+
+    <audio id="bgMusic" src="https://bkalam.ir/wp-content/uploads/2024/04/Ahang-Bkalam-clip-Kodakane-1.mp3" preload="none" loop></audio>
+    <audio id="sfxApplause" src="https://sedatoseda.com/wp-content/uploads/Applause-Sound-9.mp3" preload="none"></audio>
+    <audio id="sfxWrong1" src="https://sedatoseda.com/wp-content/uploads/Game-Over-Sound-Effect-2.mp3" preload="none"></audio>
+    <audio id="sfxCorrect2" src="https://dl4.fara-download.ir/audio/sound_effect/alarms/check/Check%20mark%20sound%20effect.mp3" preload="none"></audio>
+    <audio id="sfxWrong2" src="https://dl4.fara-download.ir/2025/12/week-1/Wrong_Answer.mp3" preload="none"></audio>
+    <audio id="voice1" src="https://s11.uupload.ir/files/arabzade/Olgu/Olgu1.mp3" preload="none"></audio>
+    <audio id="voice2" src="https://s11.uupload.ir/files/arabzade/Olgu/Olgu2.mp3" preload="none"></audio>
+    <audio id="voice3" src="https://s11.uupload.ir/files/arabzade/Olgu/Olgu3.mp3" preload="none"></audio>
+
+    <div id="page1" class="page">
+        <div class="text-top no-shrink">الهی به امید تو</div>
+        <img src="https://s15.uupload.ir/files/arabzade/Yardone.png" alt="یاردونه" class="yardone-icon" loading="lazy" onclick="window.open('https://eitaa.com/Yardone', '_blank')">
+        <div class="text-title no-shrink">راز شکل‌های رنگی</div>
+        <div class="input-wrapper no-shrink">
+            <div class="input-border-anim"></div>
+            <input type="text" id="playerName" class="name-input" placeholder="🌼🌱 نام زیبای تو..." oninput="updateName()">
+        </div>
+        <div id="readyMessage" class="ready-text no-shrink">جان، برای بازی آماده‌ای؟</div>
+        <img src="https://s17.uupload.ir/files/arabzade/Barg.png" alt="شروع بازی" class="start-btn no-shrink" loading="lazy" onclick="startGame()">
+    </div>
+
+    <div id="page2" class="page">
+        <div id="audio-toggle" onclick="toggleAudio(event)">🔊</div>
+        <div class="game-container" id="game-ui"></div>
+        <div id="floating-shapes-container"></div>
+        <div id="flowers-container"></div>
+    </div>
+
+    <div id="page3" class="page">
+        <div class="end-title" id="end-text"></div>
+        <div class="end-subtitle">بیا به جمع یاردونه‌ها ✏🌱👇</div>
+        <img src="https://s15.uupload.ir/files/arabzade/Yar.png" alt="یاردونه" class="end-yardone" loading="lazy" onclick="window.open('https://eitaa.com/Yardone', '_blank')">
+    </div>
+
+    <script>
+        let bgmPlayed = false;
+        let isMuted = false;
+        let currentPhase = 1;
+        let currentStage = 0;
+        let phase2ExpectedIndex = 0;
+        
+        const yTri = '<div class="shape svg-yellow-triangle"></div>';
+
+        const phase1Data = [
+            { top: "🔴 🔵 🔵 🔴 🔵 🔵 🔴 🔵 🔵", bot: "🟡 🟡 🟢 🟡 🟡 🟢 🟢 🟡 🟢", correct: 'top', flower: '🌼' },
+            { top: "🟦 🟥 🟦 🟦 🟥 🟦 🟥 🟥", bot: "🟨 🟩 🟨 🟩 🟨 🟩 🟨 🟩", correct: 'bot', flower: '🌸' },
+            { top: "🔵 🔺 🔺 🔺 🔵 🟥 🟥 🟥", bot: `🟢 🟢 ${yTri} ${yTri} 🟢 🟢 ${yTri} ${yTri}`, correct: 'bot', flower: '🌼' },
+            { top: "🔵 🔺 🟩 🔵 🔺 🟩 🔵 🔺 🟩", bot: "🟢 🔺 🔺 🟦 🔺 🟢 🟦 🟢 🔺 🔺", correct: 'top', flower: '🌸' }
+        ];
+
+        const phase2Data = [
+            { base: ["🔵","🔴","🔵","🔴"], target: ["🔵","🔴","🔵","🔴"], choices: ["🔴","🔵","🟡","🔴","🔵","🟡","🟢","🟢"], flower: '🌼' },
+            { base: ["🟩","🟨","🟨","🟩","🟨","🟨"], target: ["🟩","🟨","🟨","🟩"], choices: ["🟨","🟩","🟥","🟨","🟩","🟥","🔵","🔵"], flower: '🌸' },
+            { base: ["🟢","🟢","🟦","🟦","🟢","🟢","🟦","🟦"], target: ["🟢","🟢","🟦","🟦"], choices: ["🟢","🟦","🟨","🟢","🟦","🟨","🔴","🔴"], flower: '🌼' },
+            { base: ["🟦","🔺","🟡","🟦","🔺","🟡"], target: ["🟦","🔺","🟡","🟦"], choices: ["🟦","🔺","🟡","🟢","🟦","🔺","🟡","🟥"], flower: '🌸' }
+        ];
+
+        function playSound(audioElementId) {
+            const audio = document.getElementById(audioElementId);
+            if (audio) {
+                audio.currentTime = 0; // ریست کردن صدا برای پخش سریع و پشت سر هم
+                audio.play().catch(()=>{});
+            }
+        }
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        document.body.addEventListener('click', (e) => {
+            if (e.target.id === 'audio-toggle') return;
+            if (!bgmPlayed) {
+                const bgm = document.getElementById('bgMusic');
+                bgm.volume = 0.15;
+                if (!isMuted) {
+                    bgm.play().catch(()=>{});
+                }
+                bgmPlayed = true;
+            }
+        });
+
+        function toggleAudio(e) {
+            if (e) e.stopPropagation();
+            const bgm = document.getElementById('bgMusic');
+            isMuted = !isMuted;
+            
+            if (isMuted) {
+                bgm.pause();
+                document.getElementById('audio-toggle').innerText = '🔇';
+            } else {
+                document.getElementById('audio-toggle').innerText = '🔊';
+                bgm.volume = 0.15;
+                bgm.play().catch(()=>{});
+                bgmPlayed = true;
+            }
+        }
+
+        function updateName() {
+            const val = document.getElementById('playerName').value.trim();
+            const msg = document.getElementById('readyMessage');
+            msg.innerText = val.length > 0 ? val + " جان، برای بازی آماده‌ای؟" : "";
+            msg.style.visibility = val.length > 0 ? 'visible' : 'hidden';
+        }
+
+        function blockUI(state) {
+            document.getElementById('blocker').style.display = state ? 'block' : 'none';
+        }
+
+        function startGame() {
+            document.getElementById('page1').style.opacity = '0';
+            document.getElementById('page1').style.pointerEvents = 'none';
+            document.getElementById('page2').style.opacity = '1';
+            document.getElementById('page2').style.pointerEvents = 'auto';
+            
+            loadPhase1();
+            
+            blockUI(true);
+            playSound('voice1');
+            document.getElementById('voice1').onended = () => { blockUI(false); };
+        }
+
+        function loadPhase1() {
+            if (currentStage >= phase1Data.length) {
+                currentPhase = 2;
+                currentStage = 0;
+                document.getElementById('game-ui').innerHTML = '';
+                
+                loadPhase2();
+                
+                blockUI(true);
+                playSound('voice2');
+                document.getElementById('voice2').onended = () => { blockUI(false); };
+                return;
+            }
+
+            const data = phase1Data[currentStage];
+            document.getElementById('game-ui').innerHTML = `
+                <div class="pattern-box box-top" id="box-top" onclick="checkPhase1('top')">${data.top}</div>
+                <div class="pattern-box box-bottom" id="box-bot" onclick="checkPhase1('bot')">${data.bot}</div>
+            `;
+        }
+
+        function checkPhase1(choice) {
+            const data = phase1Data[currentStage];
+            const targetBox = document.getElementById(`box-${choice}`);
+            const otherChoice = choice === 'top' ? 'bot' : 'top';
+            const otherBox = document.getElementById(`box-${otherChoice}`);
+            
+            if (choice === data.correct) {
+                targetBox.innerHTML += '<div class="feedback-icon" style="color:green;">✅</div>';
+                otherBox.innerHTML += '<div class="feedback-icon" style="color:red;">❌</div>';
+                
+                playSound('sfxApplause');
+                createFireworks(targetBox.getBoundingClientRect());
+                addFlower(data.flower);
+                
+                blockUI(true);
+                setTimeout(() => {
+                    blockUI(false);
+                    currentStage++;
+                    loadPhase1();
+                }, 3000);
+            } else {
+                playSound('sfxWrong1');
+                targetBox.style.animation = 'shake 0.5s';
+                setTimeout(() => targetBox.style.animation = '', 500);
+            }
+        }
+
+        function loadPhase2() {
+            if (currentStage >= phase2Data.length) {
+                endGame();
+                return;
+            }
+
+            const data = phase2Data[currentStage];
+            phase2ExpectedIndex = 0;
+            
+            document.getElementById('game-ui').innerHTML = `
+                <div class="pattern-box box-top" id="sequence-box">
+                    ${data.base.join(' ')}
+                </div>
+            `;
+            
+            const floatContainer = document.getElementById('floating-shapes-container');
+            floatContainer.innerHTML = '';
+            
+            let randomizedChoices = shuffleArray([...data.choices]);
+
+            randomizedChoices.forEach((shape) => {
+                const el = document.createElement('div');
+                el.className = 'float-item';
+                el.innerHTML = shape;
+                el.onclick = () => checkPhase2(shape, el);
+                floatContainer.appendChild(el);
+            });
+        }
+
+        function checkPhase2(shape, element) {
+            const data = phase2Data[currentStage];
+            const expected = data.target[phase2ExpectedIndex];
+            
+            if (shape === expected) {
+                playSound('sfxCorrect2'); // با این تابع مشکل صدا حل شد
+                
+                document.getElementById('sequence-box').innerHTML += ' ' + shape;
+                element.style.display = 'none'; 
+                phase2ExpectedIndex++;
+                
+                if (phase2ExpectedIndex >= data.target.length) {
+                    document.getElementById('floating-shapes-container').innerHTML = '';
+                    playSound('sfxApplause');
+                    createFireworks(document.getElementById('sequence-box').getBoundingClientRect());
+                    addFlower(data.flower);
+                    
+                    blockUI(true);
+                    setTimeout(() => {
+                        blockUI(false);
+                        currentStage++;
+                        loadPhase2();
+                    }, 3000);
+                }
+            } else {
+                playSound('sfxWrong2');
+                element.style.animation = 'shake 0.5s';
+                setTimeout(() => element.style.animation = element.className.includes('float-item') ? 'floatAnim 4s infinite ease-in-out alternate' : '', 500);
+            }
+        }
+
+        function addFlower(flowerEmoji) {
+            document.getElementById('flowers-container').innerHTML += `<span>${flowerEmoji}</span>`;
+        }
+
+        function endGame() {
+            document.getElementById('page2').style.opacity = '0';
+            document.getElementById('page2').style.pointerEvents = 'none';
+            document.getElementById('page3').style.opacity = '1';
+            document.getElementById('page3').style.pointerEvents = 'auto';
+
+            const name = document.getElementById('playerName').value.trim();
+            const endText = document.getElementById('end-text');
+            if (name) {
+                endText.innerHTML = `<span class="end-highlight">${name} جان عزیزم</span><br>تو یک دانشمند کوچک هستی 👏<br>من به تو افتخار می‌کنم 🌟`;
+            } else {
+                endText.innerHTML = `<span class="end-highlight">عزیزم</span><br>تو یک دانشمند کوچک هستی 👏<br>من به تو افتخار می‌کنم 🌟`;
+            }
+
+            playSound('voice3');
+        }
+
+        function createFireworks(rect) {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'];
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top;
+
+            for (let i = 0; i < 30; i++) {
+                let p = document.createElement('div');
+                p.className = 'particle';
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.width = (Math.random() * 8 + 5) + 'px';
+                p.style.height = p.style.width;
+                p.style.left = centerX + 'px';
+                p.style.top = centerY + 'px';
+                document.body.appendChild(p);
+
+                let angle = Math.random() * Math.PI * 2;
+                let velocity = Math.random() * 100 + 50;
+                let tx = Math.cos(angle) * velocity;
+                let ty = Math.sin(angle) * velocity - 100;
+
+                p.animate([
+                    { transform: `translate(0, 0)`, opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px)`, opacity: 0 }
+                ], { duration: 1000 + Math.random() * 500, easing: 'ease-out' });
+
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        window.onload = function() {
+            const effectsLayer = document.getElementById('effects-layer');
+            for (let i = 0; i < 20; i++) {
+                let firefly = document.createElement('div');
+                firefly.className = 'firefly';
+                firefly.style.left = Math.random() * 100 + 'vw';
+                firefly.style.top = Math.random() * 100 + 'vh';
+                firefly.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                firefly.style.animationDelay = (Math.random() * 2) + 's';
+                effectsLayer.appendChild(firefly);
+            }
+        };
+
+        const styleSheet = document.createElement("style");
+        styleSheet.type = "text/css";
+        styleSheet.innerText = "@keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } 100% { transform: translateX(0); } }";
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
